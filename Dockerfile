@@ -1,36 +1,25 @@
-
 # Stage 1: Build
-FROM maven:3.8.1-openjdk-17 AS build
+FROM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /app
 
-# Copy pom.xml and download dependencies
+# Copy the Maven project descriptor and download dependencies
 COPY pom.xml .
-RUN mvn dependency:go-offline -B
+RUN mvn -B dependency:go-offline
 
-# Copy source code
+# Copy source code and build the executable JAR
 COPY src ./src
+RUN mvn -B clean package -DskipTests
 
-# Build the application
-RUN mvn clean package -DskipTests
-
-# Stage 2: Production
-FROM openjdk:17-slim AS production
+# Stage 2: Runtime
+FROM eclipse-temurin:21-jre
 WORKDIR /app
 
 # Create a non-root user
-RUN addgroup --system appgroup && adduser --system appuser --ingroup appgroup
+RUN groupadd --system appgroup && useradd --system --gid appgroup appuser
 
-# Copy the JAR file from the build stage
-COPY --from=build /app/target/<your application jarname>.jar /app/<your application jarname>.jar
+# Copy the executable JAR from the build stage
+COPY --from=build --chown=appuser:appgroup /app/target/my-app-1.0-SNAPSHOT.jar /app/app.jar
 
-# Change ownership to the non-root user
-RUN chown appuser:appgroup /app/<your application jarname>.jar
-
-# Switch to non-root user
 USER appuser
 
-# Expose the application port
-EXPOSE 8080
-
-# Define the entry point
-ENTRYPOINT ["java", "-jar", "<your application jarname>.jar"]
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
