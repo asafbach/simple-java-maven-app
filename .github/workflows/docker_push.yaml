@@ -13,9 +13,16 @@ jobs:
       attestations: write
       id-token: write
     steps:
+      
       - name: Check out the repo
         uses: actions/checkout@v6
-
+        
+      - name: Increment Maven version
+        run: |
+          mvn build-helper:parse-version versions:set \
+          -DnewVersion=\${parsedVersion.majorVersion}.\${parsedVersion.minorVersion}.\${GITHUB_RUN_NUMBER} \
+          versions:commit
+        
       - name: Log in to Docker Hub
         uses: docker/login-action@f4ef78c080cd8ba55a85445d5b36e214a81df20a
         with:
@@ -32,8 +39,6 @@ jobs:
         id: push
         uses: docker/build-push-action@3b5e8027fcad23fda98b2e3ac259d8d67585f671
         with:
-          build-args: |
-            APP_VERSION=1.0.${{ github.run_number }}
           context: .
           file: ./Dockerfile
           push: true
