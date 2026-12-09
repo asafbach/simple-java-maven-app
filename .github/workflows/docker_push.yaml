@@ -12,15 +12,15 @@ jobs:
       contents: read
       attestations: write
       id-token: write
+    
     steps:
-      
       - name: Check out the repo
         uses: actions/checkout@v6
         
       - name: Increment Maven version
         run: |
           mvn build-helper:parse-version versions:set \
-          -DnewVersion=\${parsedVersion.majorVersion}.\${parsedVersion.minorVersion}.\${GITHUB_RUN_NUMBER} \
+          -DnewVersion=\${parsedVersion.majorVersion}.\${parsedVersion.minorVersion}.${GITHUB_RUN_NUMBER} \
           versions:commit
         
       - name: Log in to Docker Hub
