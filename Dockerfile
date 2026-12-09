@@ -18,7 +18,7 @@ ARG JAR_VERSION=1.0.0
 RUN groupadd --system appgroup && useradd --system --gid appgroup appuser
 
 # Copy the executable JAR from the build stage
-COPY --from=build --chown=appuser:appgroup /app/target/my-app-${JAR_VERSION}.jar /app/app.jar
+COPY --from=build --chown=appuser:appgroup /app/target/my-app-*.jar /app/app.jar
 
 USER appuser
 
